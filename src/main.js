@@ -10,14 +10,17 @@
   const dialogueText = document.getElementById("dialogue-text");
   const status = document.getElementById("status");
 
+  const VIEW = { width: 960, height: 540 };
   const WORLD = { width: 1800, ground: 430 };
-  const player = { x: 130, y: WORLD.ground - 48, w: 28, h: 48, speed: 3.2, facing: 1 };
+  const player = { x: 130, y: WORLD.ground - 48, w: 28, h: 48, vx: 0, vy: 0, speed: 3.4, jump: -10.8, grounded: true, facing: 1 };
   const keeper = { x: 520, y: WORLD.ground - 54, w: 30, h: 54 };
-  const keys = { left:false, right:false };
+  const keys = { left:false, right:false, jump:false };
   let cameraX = 0;
   let running = false;
   let dialogueIndex = -1;
   let nearKeeper = false;
+  let lastTime = 0;
+  let clouds = Array.from({length:7},(_,i)=>({x:i*190+30,y:75+(i%3)*35,w:65+(i%3)*25}));
 
   const lines = [
     ["EDRIC", "Caelan. Come here for a moment."],
@@ -28,101 +31,109 @@
   ];
 
   function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+  function polygon(points,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fill()}
   function drawBackground(){
-    rect(0,0,960,540,"#171820");
-    // distant hills and fortress
-    for(let i=0;i<8;i++){
-      const x=i*170-(cameraX*.22%170);
-      rect(x,270,130,160,i%2?"#25232a":"#211f27");
-      rect(x+20,245,90,25,"#25232a");
+    const sky=ctx.createLinearGradient(0,0,0,VIEW.height);
+    sky.addColorStop(0,"#20212b");sky.addColorStop(.55,"#34303a");sky.addColorStop(1,"#4a3937");
+    rect(0,0,VIEW.width,VIEW.height,sky);
+    // distant moon
+    ctx.fillStyle="#d4c4a1";ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(765,105,35,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    // distant hills
+    for(let i=0;i<9;i++){
+      const x=i*150-(cameraX*.16%150);
+      polygon([[x-30,340],[x+55,235+(i%3)*22],[x+150,340]],i%2?"#302d38":"#292833");
     }
-    const castleX=690-cameraX*.35;
-    rect(castleX,145,170,285,"#17171d");
-    rect(castleX+22,105,34,40,"#17171d");
-    rect(castleX+112,85,36,60,"#17171d");
-    rect(castleX+66,205,36,70,"#0c0d12");
-    // sky lights
-    for(let i=0;i<35;i++){
-      const x=(i*97-cameraX*.08)%960;
-      rect((x+960)%960,45+(i*31)%150,2,2,"#8a827a");
+    // fortress silhouette
+    const castleX=690-cameraX*.3;
+    rect(castleX,165,170,265,"#1a1a22");
+    rect(castleX+20,115,38,50,"#1a1a22");rect(castleX+112,92,38,73,"#1a1a22");
+    polygon([[castleX+10,115],[castleX+39,78],[castleX+68,115]],"#1a1a22");
+    polygon([[castleX+101,92],[castleX+130,54],[castleX+159,92]],"#1a1a22");
+    for(let i=0;i<5;i++)rect(castleX+18+i*31,230,12,35,"#b18a57");
+    rect(castleX+68,315,35,115,"#101116");
+    // slow clouds
+    clouds.forEach(c=>{const x=(c.x-cameraX*.08+1200)%1200-120;rect(x,c.y,c.w,5,"#77717a");rect(x+12,c.y-5,c.w*.55,5,"#77717a")});
+    // village rooftops
+    for(let i=0;i<6;i++){
+      const x=i*240-cameraX*.55;
+      rect(x+10,330,105,100,"#29252b");
+      polygon([[x,332],[x+58,280],[x+126,332]],"#17171e");
+      rect(x+45,365,25,65,"#111117");
+      rect(x+15,350,15,18,"#a77c4d");
     }
   }
   function drawGround(){
-    rect(0,WORLD.ground,960,110,"#37302d");
-    rect(0,WORLD.ground,960,5,"#78614a");
-    for(let x=-((cameraX%48));x<980;x+=48){
-      rect(x,WORLD.ground+28,24,3,"#292629");
-      rect(x+12,WORLD.ground+65,18,3,"#292629");
+    rect(0,WORLD.ground,VIEW.width,110,"#3a302d");
+    rect(0,WORLD.ground,VIEW.width,5,"#927453");
+    for(let x=-cameraX%48;x<980;x+=48){
+      rect(x,WORLD.ground+25,24,3,"#292629");rect(x+12,WORLD.ground+65,18,3,"#292629");
+    }
+    // foreground grass and stones
+    for(let i=0;i<42;i++){
+      const x=(i*47-cameraX*.9%47);
+      rect(x,WORLD.ground+5+(i%3)*2,2,5,"#657052");
     }
   }
-  function drawPerson(person,color,coat){
-    const x=person.x-cameraX;
-    rect(x+7,person.y,15,15,"#c69b7b");
-    rect(x+5,person.y+15,19,25,coat);
-    rect(x+2,person.y+40,10,person.h-40,"#27242a");
-    rect(x+17,person.y+40,10,person.h-40,"#27242a");
-    rect(x+4,person.y+18,5,19,color);
-    rect(x+21,person.y+18,5,19,color);
+  function drawPerson(person,coat,accent,isPlayer=false){
+    const x=person.x-cameraX,y=person.y;
+    // shadow
+    ctx.fillStyle="#0b0b10aa";ctx.beginPath();ctx.ellipse(x+14,WORLD.ground+2,19,5,0,0,Math.PI*2);ctx.fill();
+    // legs
+    rect(x+5,y+38,9,person.h-38,"#24232a");rect(x+17,y+38,9,person.h-38,"#24232a");
+    // coat and arms
+    rect(x+4,y+16,21,26,coat);rect(x+1,y+19,6,19,accent);rect(x+23,y+19,6,19,accent);
+    rect(x+7,y+4,16,15,"#c69b7b");
+    // hair
+    rect(x+5,y+1,19,7,isPlayer?"#49352e":"#77706a");rect(x+4,y+5,4,8,isPlayer?"#49352e":"#77706a");
+    rect(x+10,y+11,2,2,"#312b2a");
+    if(isPlayer){rect(x+12,y+23,5,7,"#c6a875");}
   }
   function draw(){
-    drawBackground();
-    drawGround();
-    // abandoned houses
-    for(let i=0;i<5;i++){
-      const x=80+i*260-cameraX;
-      rect(x,330,110,100,"#29252a");
-      rect(x-8,320,126,14,"#17171d");
-      rect(x+42,370,24,60,"#121217");
-    }
-    drawPerson(keeper,"#51483e","#51443c");
-    drawPerson(player,"#6e5542","#8a463d");
-    // interaction marker
+    drawBackground();drawGround();
+    drawPerson(keeper,"#51443c","#6a5849");
+    drawPerson(player,"#8a463d","#a75b4c",true);
     if(nearKeeper && dialogueIndex<0){
       const x=keeper.x-cameraX+10;
-      rect(x,keeper.y-24,10,3,"#d9c08e");
-      rect(x+3,keeper.y-29,4,13,"#d9c08e");
+      ctx.fillStyle="#e0c58f";ctx.beginPath();ctx.arc(x+5,keeper.y-23,7,0,Math.PI*2);ctx.fill();
+      rect(x+3,keeper.y-26,4,7,"#332820");
     }
-    // subtle vignette
-    const g=ctx.createLinearGradient(0,0,0,540);
-    g.addColorStop(0,"#0005");g.addColorStop(.45,"#0000");g.addColorStop(1,"#0007");
+    // vignette
+    const g=ctx.createLinearGradient(0,0,0,540);g.addColorStop(0,"#0005");g.addColorStop(.45,"#0000");g.addColorStop(1,"#0008");
     ctx.fillStyle=g;ctx.fillRect(0,0,960,540);
   }
   function showLine(index){
     if(index>=lines.length){dialogueBox.classList.add("hidden");dialogueIndex=-1;status.textContent="EXPLORE VARETHIS";return}
-    dialogueIndex=index;
-    speakerLabel.textContent=lines[index][0];
-    dialogueText.textContent=lines[index][1];
-    dialogueBox.classList.remove("hidden");
+    dialogueIndex=index;speakerLabel.textContent=lines[index][0];dialogueText.textContent=lines[index][1];dialogueBox.classList.remove("hidden");
   }
-  function interact(){
-    if(dialogueIndex>=0){showLine(dialogueIndex+1);return}
-    if(nearKeeper)showLine(0);
-  }
-  function update(){
+  function interact(){if(dialogueIndex>=0){showLine(dialogueIndex+1);return}if(nearKeeper)showLine(0)}
+  function doJump(){if(running && dialogueIndex<0 && player.grounded){player.vy=player.jump;player.grounded=false}}
+  function update(dt){
     if(running && dialogueIndex<0){
-      if(keys.left){player.x-=player.speed;player.facing=-1}
-      if(keys.right){player.x+=player.speed;player.facing=1}
+      const move=(keys.right?1:0)-(keys.left?1:0);
+      player.vx=move*player.speed;
+      if(move)player.facing=move;
+      player.x+=player.vx*dt;
+      player.vy+=.52*dt;
+      player.y+=player.vy*dt;
+      if(player.y+player.h>=WORLD.ground){player.y=WORLD.ground-player.h;player.vy=0;player.grounded=true}
       player.x=Math.max(0,Math.min(WORLD.width-player.w,player.x));
-      cameraX=Math.max(0,Math.min(WORLD.width-960,player.x-360));
+      cameraX=Math.max(0,Math.min(WORLD.width-VIEW.width,player.x-360));
       nearKeeper=Math.abs((player.x+player.w/2)-(keeper.x+keeper.w/2))<90;
-      status.textContent=nearKeeper?"PRESS E TO TALK":"THE VILLAGE OF VARETHIS";
+      status.textContent=nearKeeper?"E · TALK TO EDRIC":"THE VILLAGE OF VARETHIS";
     }
     draw();
-    requestAnimationFrame(update);
   }
-  function begin(){
-    startScreen.classList.add("hidden");
-    running=true;
-    status.textContent="THE VILLAGE OF VARETHIS";
+  function loop(time){
+    const dt=Math.min(2,(time-lastTime)/16.67||1);lastTime=time;update(dt);requestAnimationFrame(loop);
   }
+  function begin(){startScreen.classList.add("hidden");running=true;status.textContent="THE VILLAGE OF VARETHIS"}
   startButton.addEventListener("click",begin);
   window.addEventListener("keydown",e=>{
-    if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+    if(["ArrowLeft","ArrowRight"," ","ArrowUp"].includes(e.key))e.preventDefault();
     if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=true;
     if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=true;
-    if(e.key.toLowerCase()==="e"||e.key==="Enter"){
-      if(!running)begin();else interact();
-    }
+    if(e.key===" "||e.key==="ArrowUp"||e.key.toLowerCase()==="w")doJump();
+    if(e.key.toLowerCase()==="e"||e.key==="Enter"){if(!running)begin();else interact()}
   });
   window.addEventListener("keyup",e=>{
     if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;
@@ -130,14 +141,10 @@
   });
   document.querySelectorAll("[data-key]").forEach(button=>{
     const key=button.dataset.key;
-    const down=e=>{e.preventDefault();if(key==="interact")interact();else keys[key]=true};
-    const up=e=>{e.preventDefault();if(key!=="interact")keys[key]=false};
-    button.addEventListener("pointerdown",down);
-    button.addEventListener("pointerup",up);
-    button.addEventListener("pointercancel",up);
-    button.addEventListener("pointerleave",up);
+    const down=e=>{e.preventDefault();if(key==="interact")interact();else if(key==="jump")doJump();else keys[key]=true};
+    const up=e=>{e.preventDefault();if(key!=="interact"&&key!=="jump")keys[key]=false};
+    button.addEventListener("pointerdown",down);button.addEventListener("pointerup",up);button.addEventListener("pointercancel",up);button.addEventListener("pointerleave",up);
   });
   dialogueBox.addEventListener("click",()=>{if(dialogueIndex>=0)showLine(dialogueIndex+1)});
-  draw();
-  requestAnimationFrame(update);
+  draw();requestAnimationFrame(loop);
 })();

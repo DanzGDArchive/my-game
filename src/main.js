@@ -351,7 +351,7 @@
     if (gameMode !== "play" || player.attackCooldown > 0) return;
     player.attackTime = 0.34;
     player.attackCooldown = 0.48;
-    if (storyStage === 6 && nearDummy && player.facing > 0) {
+    if (storyStage === 6 && nearDummy) {
       trainingHits += 1;
       dummy.hits = trainingHits;
       dummy.shake = 12;
@@ -676,13 +676,15 @@
     if (gameMode !== "play" || dialogueIndex >= 0) return;
     if (storyStage === 1 && player.x >= 900) {
       startDialogue(scenes.selection, () => {
-        completeStage(2, "The square is sealed. Find the back alley.");
+        edric.x = 1430;
         lastCheckpoint = 930;
+        completeStage(2, "The square is sealed. Find the back alley.");
       });
     } else if (storyStage === 2 && player.x >= 1550) {
       startDialogue(scenes.escape, () => {
-        completeStage(3, "Escape through the old alley.");
+        edric.x = 1800;
         lastCheckpoint = 1600;
+        completeStage(3, "Escape through the old alley.");
       });
     } else if (storyStage === 3 && player.x >= 2360) {
       startDialogue(scenes.chapel, () => {

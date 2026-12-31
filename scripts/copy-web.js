@@ -7,7 +7,7 @@ const output = path.join(root, "www");
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
 
-for (const item of ["index.html", "style.css", "src"]) {
+for (const item of ["index.html", "style.css", "src", "assets"]) {
   const from = path.join(root, item);
   const to = path.join(output, item);
 

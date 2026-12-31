@@ -3,15 +3,88 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#0b0b10">
-  <meta name="description" content="THE LAST REMNANT — a dark fantasy pixel RPG.">
-  <title>THE LAST REMNANT</title><link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#090a0f">
+  <meta name="description" content="THE LAST REMNANT — a dark fantasy side-scrolling RPG.">
+  <title>THE LAST REMNANT</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body><main id="game-shell">
-<header class="topbar"><div class="brand"><span class="brand-mark">✦</span><div><strong>THE LAST REMNANT</strong><small>CHRONICLES OF VARETHIS</small></div></div><div class="top-meta"><span class="chapter-tag">PROLOGUE</span><span class="year-tag">YEAR 8</span></div></header>
-<section class="game-frame" aria-label="Game area"><canvas id="game" width="960" height="540" aria-label="THE LAST REMNANT game"></canvas>
-<div class="hud"><div class="location-card"><span class="hud-kicker">CURRENT LOCATION</span><strong>THE FORGOTTEN VILLAGE</strong><small>Outer district · Varethis</small></div><div class="character-card"><div class="portrait">C</div><div><span class="hud-kicker">PLAYING AS</span><strong>CAELAN</strong><small>Wanderer · Age 8</small></div></div></div>
-<div id="dialogue" class="dialogue hidden"><div class="dialogue-top"><span class="dialogue-ornament">✦</span><span id="speaker" class="speaker"></span><span class="dialogue-line"></span></div><p id="dialogue-text"></p><div class="dialogue-bottom"><span>THE LAST REMNANT · PROLOGUE</span><span class="dialogue-hint">TAP / ENTER TO CONTINUE <b>↵</b></span></div></div>
-<div id="start-screen" class="start-screen"><div class="start-emblem">✦</div><p class="eyebrow">A KINGDOM BUILT ON WAR</p><h1>THE LAST<br><span>REMNANT</span></h1><div class="title-rule"><i></i> ✦ <i></i></div><p class="subtitle">The story of a forgotten name.</p><button id="start-button" class="primary-button">BEGIN YOUR JOURNEY <span>→</span></button><p class="controls-note">MOVE <b>A / D</b> OR <b>← / →</b> · JUMP <b>SPACE</b> · ATTACK <b>J / F</b> · INTERACT <b>E</b></p></div>
-<div class="mobile-controls" aria-label="Touch controls"><div class="move-controls"><button class="control-button" data-key="left" aria-label="Move left">◀</button><button class="control-button" data-key="right" aria-label="Move right">▶</button></div><div class="action-controls"><button class="control-button interact-button" data-key="interact" aria-label="Interact">E</button><button class="control-button attack-button" data-key="attack" aria-label="Attack">⚔</button><button class="control-button jump-button" data-key="jump" aria-label="Jump"><span>↑</span><small>JUMP</small></button></div></div>
-</section><footer class="footer"><span><i></i> VARETHIS · THE OLD KINGDOM</span><span id="status">AWAITING PLAYER</span><span class="version">DEMO BUILD 0.3</span></footer></main><script src="src/main.js"></script></body></html>
+<body>
+<main id="game-shell">
+  <section class="game-frame" aria-label="Game area">
+    <canvas id="game" width="960" height="540" aria-label="THE LAST REMNANT game"></canvas>
+
+    <div class="hud">
+      <div class="location-card">
+        <span class="hud-kicker">CURRENT LOCATION</span>
+        <strong id="location-name">THE FORGOTTEN VILLAGE</strong>
+        <small>VARETHIS · YEAR 8</small>
+      </div>
+      <div class="hud-right">
+        <div class="objective-card">
+          <span class="hud-kicker">MAIN OBJECTIVE</span>
+          <strong id="objective-title">Find Edric</strong>
+          <small id="objective-text">He is waiting near the old well.</small>
+        </div>
+        <button id="pause-button" class="pause-button" aria-label="Pause game">Ⅱ</button>
+      </div>
+    </div>
+
+    <div class="chapter-ribbon"><span>✦</span> THE LAST REMNANT <i></i> PROLOGUE</div>
+
+    <div id="training-counter" class="training-counter hidden">PRACTICE <b>0 / 3</b></div>
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <div id="dialogue" class="dialogue hidden">
+      <div class="dialogue-top">
+        <span class="dialogue-ornament">✦</span>
+        <span id="speaker" class="speaker">EDRIC</span>
+        <span class="dialogue-line"></span>
+      </div>
+      <p id="dialogue-text"></p>
+      <div class="dialogue-bottom">
+        <span>THE LAST REMNANT · CHRONICLES OF VARETHIS</span>
+        <span class="dialogue-hint">TAP / ENTER TO CONTINUE <b>↵</b></span>
+      </div>
+    </div>
+
+    <div id="start-screen" class="start-screen">
+      <div class="start-emblem">✦</div>
+      <p class="eyebrow">A KINGDOM BUILT ON WAR</p>
+      <h1>THE LAST<br><span>REMNANT</span></h1>
+      <div class="title-rule"><i></i> ✦ <i></i></div>
+      <p class="subtitle">The story of a forgotten name.</p>
+      <div class="title-actions">
+        <button id="start-button" class="primary-button">NEW JOURNEY <span>→</span></button>
+        <button id="continue-button" class="secondary-button hidden">CONTINUE</button>
+      </div>
+      <p class="controls-note">MOVE <b>A / D</b> · JUMP <b>SPACE</b> · ATTACK <b>J</b> · INTERACT <b>E</b> · DASH <b>SHIFT</b></p>
+      <div class="title-version">DEMO BUILD 0.5 · PROLOGUE</div>
+    </div>
+
+    <div id="pause-screen" class="pause-screen hidden">
+      <div class="pause-panel">
+        <span class="eyebrow">VARETHIS · YEAR 8</span>
+        <h2>PAUSED</h2>
+        <p>Your journey is saved automatically.</p>
+        <button id="resume-button" class="primary-button">RESUME JOURNEY</button>
+        <button id="save-quit-button" class="secondary-button">SAVE & RETURN TO TITLE</button>
+      </div>
+    </div>
+
+    <div class="mobile-controls" aria-label="Touch controls">
+      <div class="move-controls">
+        <button class="control-button direction-button" data-key="left" aria-label="Move left">◀</button>
+        <button class="control-button direction-button" data-key="right" aria-label="Move right">▶</button>
+      </div>
+      <div class="action-controls">
+        <button class="control-button interact-button" data-key="interact" aria-label="Interact">E</button>
+        <button class="control-button dash-button" data-key="sprint" aria-label="Dash">»</button>
+        <button class="control-button attack-button" data-key="attack" aria-label="Attack">⚔</button>
+        <button class="control-button jump-button" data-key="jump" aria-label="Jump"><span>↑</span><small>JUMP</small></button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="src/main.js"></script>
+</body>
+</html>

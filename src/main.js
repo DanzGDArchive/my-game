@@ -74,8 +74,8 @@
   function finishScene(){
     dialogueBox.classList.add("hidden");dialogueIndex=-1;
     if(storyStage===0){storyStage=1;status.textContent="OBJECTIVE · FOLLOW EDRIC TO THE SQUARE";}
-    else if(storyStage===1){storyStage=2;status.textContent="OBJECTIVE · MOVE TOWARD THE ALLEY";}
-    else if(storyStage===2){storyStage=3;status.textContent="PROLOGUE · TO BE CONTINUED";player.x=Math.max(player.x,1550);}
+    else if(storyStage===1.5){storyStage=2;status.textContent="OBJECTIVE · MOVE TOWARD THE ALLEY";}
+    else if(storyStage===2.5){storyStage=3;status.textContent="PROLOGUE · TO BE CONTINUED";player.x=Math.max(player.x,1550);}
   }
   function startScene(lines){currentLines=lines;dialogueIndex=0;player.vx=0;keys.left=false;keys.right=false;showCurrentLine()}
   function advanceDialogue(){if(dialogueIndex<0)return;dialogueIndex++;if(dialogueIndex>=currentLines.length){finishScene();return;}showCurrentLine()}

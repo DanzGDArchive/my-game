@@ -19,3 +19,28 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .attack-button{width:49px;height:49px;border-radius:50%;font-size:20px;background:#38252add;border-color:#a86b5b;color:#ead0bd}.attack-button:active{background:#784238}
 @media(orientation:landscape) and (max-height:520px){.attack-button{width:43px;height:43px}}
 @media(orientation:portrait){.attack-button{width:43px;height:43px}}
+
+
+/* Fullscreen landscape game viewport */
+html,body{width:100%;height:100%;min-height:100%;margin:0;padding:0;overflow:hidden}
+body{display:block;padding:0}
+#game-shell{position:relative;width:100vw;height:100vh;height:100dvh;max-height:none;max-width:none;margin:0;gap:0;display:block}
+.topbar,.footer{display:none!important}
+.game-frame{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;box-shadow:none;overflow:hidden}
+.game-frame canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.hud{top:2.2%;left:1.8%;right:1.8%}
+.location-card,.character-card{background:linear-gradient(135deg,#0b0b10d9,#17141ad4)}
+.mobile-controls{display:flex!important;bottom:2.2%;padding:0 2.2%;align-items:flex-end}
+.control-button{width:clamp(42px,6.8vh,64px);height:clamp(42px,6.8vh,64px);font-size:clamp(15px,2.2vh,20px)}
+.interact-button{width:clamp(38px,6vh,56px);height:clamp(38px,6vh,56px)}
+.jump-button{width:clamp(50px,8vh,72px);height:clamp(50px,8vh,72px)}
+.attack-button{width:clamp(46px,7vh,64px);height:clamp(46px,7vh,64px)}
+.dialogue{left:3%;right:3%;bottom:15%;min-height:100px}
+.start-screen{inset:0}
+@media(orientation:portrait){
+  .game-frame{width:100vw;height:100dvh}
+  .hud{top:1%;left:1%;right:1%;transform:scale(.86);transform-origin:top left;width:116%}
+  .dialogue{bottom:17%;min-height:90px;padding:9px 12px}
+  .dialogue p{font-size:12px}
+  .mobile-controls{padding:0 2% 2%}
+}

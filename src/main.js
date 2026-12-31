@@ -19,6 +19,7 @@
   const saveQuitButton = document.getElementById("save-quit-button");
   const toast = document.getElementById("toast");
   const trainingCounter = document.getElementById("training-counter");
+  const interactionHint = document.getElementById("interaction-hint");
 
   const W = 960;
   const H = 540;
@@ -243,9 +244,14 @@
       currentLocation = place;
       locationLabel.textContent = place;
     }
-    status.textContent = storyStage >= 9 ? "CHAPTER COMPLETE" : "YEAR 8 · PROLOGUE";
+    if (status) status.textContent = storyStage >= 9 ? "CHAPTER COMPLETE" : "YEAR 8 · PROLOGUE";
     trainingCounter.textContent = trainingHits + " / 3";
     trainingCounter.classList.toggle("hidden", storyStage !== 6);
+    if (interactionHint) {
+      const showHint = gameMode === "play" && (nearEdric && [0,5,7].includes(storyStage) || nearCollectible && !optionalNoteFound);
+      interactionHint.textContent = nearEdric ? "PRESS E TO TALK" : "PRESS E TO EXAMINE";
+      interactionHint.classList.toggle("hidden", !showHint);
+    }
   }
 
   function startDialogue(lines, after) {
@@ -263,6 +269,7 @@
     speakerLabel.textContent = line[0];
     dialogueText.textContent = line[1];
     dialogueBox.classList.remove("hidden");
+    if (interactionHint) interactionHint.classList.add("hidden");
   }
 
   function advanceDialogue() {

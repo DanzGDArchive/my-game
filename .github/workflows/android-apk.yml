@@ -42,6 +42,11 @@ jobs:
       - name: Prepare web app
         run: npm run build:web
 
+      - name: Validate game JavaScript and assets
+        run: |
+          node --check src/main.js
+          test -f www/assets/caelan-8x8.png
+
       - name: Create Android project
         run: npx cap add android
 

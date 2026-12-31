@@ -25,3 +25,14 @@ Open `index.html` in a modern browser, or serve the folder with any static web s
 5. Add turn-based combat and RPG systems.
 
 All art in this first prototype is temporary geometric placeholder art.
+
+## Current playable build
+
+The current development target is a playable prologue vertical slice. Implemented systems include:
+- Side-scrolling movement, sprint, jump, attack input and touch controls.
+- Story dialogue and staged progression through the village, royal square, old alley and hidden chapel.
+- Main objective HUD, contextual interaction prompts and pause menu.
+- Local save/continue data for story progress and training progress.
+- A basic wooden-sword practice sequence and an optional village notice collectible.
+
+The project is still in active development. Sprite animation atlas alignment, scene collision polish, mobile testing and expanded gameplay remain in progress.

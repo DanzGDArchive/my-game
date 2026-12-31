@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101014">
+  <meta name="description" content="THE LAST REMNANT — a dark fantasy pixel RPG.">
+  <title>THE LAST REMNANT</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-shell">
+    <header class="topbar">
+      <span class="game-title">THE LAST REMNANT</span>
+      <span class="chapter">PROLOGUE · VARETHIS</span>
+    </header>
+    <section class="game-frame" aria-label="Game area">
+      <canvas id="game" width="960" height="540" aria-label="THE LAST REMNANT game"></canvas>
+      <div id="dialogue" class="dialogue hidden">
+        <div id="speaker" class="speaker"></div>
+        <p id="dialogue-text"></p>
+        <div class="dialogue-hint">TAP / ENTER TO CONTINUE</div>
+      </div>
+      <div id="start-screen" class="start-screen">
+        <p class="eyebrow">A KINGDOM BUILT ON WAR</p>
+        <h1>THE LAST<br>REMNANT</h1>
+        <p class="subtitle">The story of a forgotten name.</p>
+        <button id="start-button">BEGIN</button>
+        <p class="controls-note">A / D or ← / → to move · E to interact</p>
+      </div>
+    </section>
+    <footer class="footer">
+      <span>YEAR 8 · THE KINGDOM OF VARETHIS</span>
+      <span id="status">AWAITING PLAYER</span>
+    </footer>
+    <nav class="touch-controls" aria-label="Touch controls">
+      <button data-key="left" aria-label="Move left">◀</button>
+      <button data-key="right" aria-label="Move right">▶</button>
+      <button data-key="interact" aria-label="Interact">E</button>
+    </nav>
+  </main>
+  <script src="src/main.js"></script>
+</body>
+</html>

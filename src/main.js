@@ -181,6 +181,8 @@
     collectible.found = optionalNoteFound;
     playTime = Number(data.playTime) || 0;
     lastCheckpoint = Number(data.checkpoint) || 130;
+    edric.x = storyStage >= 5 ? 2700 : 390;
+    edric.atChapel = storyStage >= 5;
     updateObjectiveForStage();
     updateHud();
   }
@@ -302,7 +304,7 @@
       });
       return;
     }
-    if (nearEdric && (storyStage === 5 || storyStage === 8)) {
+    if (nearEdric && (storyStage === 5 || storyStage === 7)) {
       if (storyStage === 5) {
         startDialogue(scenes.training, () => {
           completeStage(6, "Training begins");
